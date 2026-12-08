@@ -1,3 +1,5 @@
+# backtick_javascript: true
+
 module DRb
   class DRbMessage
     def initialize(config)
@@ -104,7 +106,7 @@ module DRb
     end
 
     def unpack_n(s)
-      s.bytes.each_slice(2).map(&:first).each_slice(4).map do |x|
+      DRb::WebSocket.byte_array(s).each_slice(4).map do |x|
         x[0] << 24 | x[1] << 16 | x[2] << 8 | x[3]
       end
     end

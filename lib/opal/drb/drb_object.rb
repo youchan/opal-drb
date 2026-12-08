@@ -1,3 +1,5 @@
+# backtick_javascript: true
+
 module DRb
   class DRbObject
     def self._load(s)

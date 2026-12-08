@@ -8,6 +8,7 @@ if RUBY_ENGINE == 'opal'
   end
 
   require 'opal/drb/version'
+  require 'opal/drb/marshal'
   require 'opal/drb/websocket'
   require 'opal/drb/drb_protocol'
   require 'opal/drb/drb_conn'

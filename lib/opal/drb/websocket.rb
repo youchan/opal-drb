@@ -1,3 +1,5 @@
+# backtick_javascript: true
+
 require 'native'
 require 'promise'
 require 'securerandom'
@@ -84,6 +86,15 @@ end
 
 module DRb
   module WebSocket
+    # Converts a binary string (one byte per char, as produced by Marshal.dump
+    # and DRbMessage#pack_n) into an array of bytes.
+    #
+    # String#bytes can't be used here: Opal >= 1.1 returns UTF-8 bytes, so
+    # chars >= 0x80 would be expanded into multibyte sequences.
+    def self.byte_array(str)
+      `Array.from(#{str}, function(c) { return c.charCodeAt(0) & 0xff; })`
+    end
+
     class SocketPool
       attr_reader :uri, :ws
 
@@ -118,8 +129,7 @@ module DRb
       def send(data, &block)
         sender_id = SecureRandom.uuid
         @handlers[sender_id] = block
-        byte_data = sender_id.bytes.each_slice(2).map(&:first)
-        byte_data += data.bytes.each_slice(2).map(&:first)
+        byte_data = DRb::WebSocket.byte_array(sender_id + data)
 
         if @ws.connecting?
           @ws.onopen do
@@ -205,8 +215,7 @@ module DRb
           server_side = ServerSide.new(stream, @config, uri)
           @accepter.call server_side
 
-          send_data = sender_id.bytes.each_slice(2).map(&:first)
-          send_data += server_side.reply.bytes.each_slice(2).map(&:first)
+          send_data = DRb::WebSocket.byte_array(sender_id + server_side.reply)
           @ws.send(`new Uint8Array(#{send_data}).buffer`)
         end
       end

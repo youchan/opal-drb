@@ -1,3 +1,5 @@
+# backtick_javascript: true
+
 class InvokeMethod
   def initialize(drb_server, client)
     @drb_server = drb_server
